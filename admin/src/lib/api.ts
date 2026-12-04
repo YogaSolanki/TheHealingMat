@@ -1398,7 +1398,7 @@ export type AdminSiteSettings = {
   referralMessageTemplate: string;
   /** Built-in default for reset / hint text. */
   defaultReferralMessageTemplate: string;
-  /** When false, free trial is off site-wide (membership only). */
+  /** When false, only the public free-trial promo popup is hidden. */
   trialEnabled: boolean;
   updatedAt: string;
 };

@@ -243,8 +243,8 @@ export function SettingsPanel() {
       setTrialEnabled(Boolean(next.trialEnabled));
       showSuccess(
         next.trialEnabled
-          ? "Free trial enabled."
-          : "Free trial disabled. Membership only.",
+          ? "Free trial popup enabled."
+          : "Free trial popup hidden. Trial signup still works.",
       );
     } catch (err: unknown) {
       setTrialEnabled(previous);
@@ -450,7 +450,7 @@ export function SettingsPanel() {
             Settings
           </h1>
           <p className="mt-1 text-sm text-[#5f6f64]">
-            Free trial switch, referral discount, e-book fallback link, and
+            Free trial popup switch, referral discount, e-book fallback link, and
             session times for Class Management.
           </p>
         </div>
@@ -471,23 +471,25 @@ export function SettingsPanel() {
         className="space-y-5 rounded-2xl border border-[#e6ebe3] bg-white p-5 shadow-sm sm:p-6"
       >
         <div>
-          <h2 className="text-sm font-semibold text-[#243028]">Free trial</h2>
+          <h2 className="text-sm font-semibold text-[#243028]">
+            Free trial popup
+          </h2>
           <p className="mt-1 text-[13px] leading-relaxed text-[#6b7c6e]">
-            When disabled, the public site only offers membership signup. Trial
-            CTAs, promo popups, and trial start APIs stay off until you enable
-            this again.
+            When disabled, only the automatic free-trial promo popup is hidden
+            on the public website. Trial CTAs, signup, and trial start APIs stay
+            available.
           </p>
           <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-[#e2e8df] bg-[#f7faf6] px-3.5 py-3">
             <div className="min-w-0">
               <p className="text-sm font-semibold text-[#243028]">
-                Enable free trial
+                Show free trial popup
               </p>
               <p className="mt-0.5 text-[12px] leading-relaxed text-[#6b7c6e]">
                 {trialSaving
                   ? "Saving…"
                   : trialEnabled
-                    ? "Free trial is available on the website and in the member area."
-                    : "Pilot mode: membership only. Free trial is hidden and blocked."}
+                    ? "Promo popup can appear for guests on the website."
+                    : "Promo popup is hidden. Free trial buttons and signup still work."}
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2.5">
@@ -502,7 +504,7 @@ export function SettingsPanel() {
                 role="switch"
                 aria-checked={trialEnabled}
                 aria-busy={trialSaving}
-                aria-label="Enable free trial"
+                aria-label="Show free trial popup"
                 disabled={saving || trialSaving}
                 onClick={() => void onToggleTrialEnabled()}
                 className={`relative h-7 w-12 shrink-0 rounded-full transition ${

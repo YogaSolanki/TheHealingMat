@@ -6,7 +6,7 @@ import { getPublicSiteSettings } from "@/lib/api";
 const STORAGE_KEY = "thm_trial_enabled_v1";
 
 type Snapshot = {
-  /** False until admin enables trial — safe default for pilot. */
+  /** Controls the public free-trial promo popup only. */
   trialEnabled: boolean;
   ready: boolean;
   loading: boolean;

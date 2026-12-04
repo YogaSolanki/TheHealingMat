@@ -7,7 +7,6 @@ import { useAuthModal } from "@/components/auth-modal-provider";
 import { SiteLogo } from "@/components/site-logo";
 import { getStoredToken } from "@/lib/auth-storage";
 import { lockBodyScroll } from "@/lib/body-scroll-lock";
-import { useTrialEnabled } from "@/lib/trial-enabled-store";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -40,11 +39,8 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   const { openAuth } = useAuthModal();
-  const trialEnabled = useTrialEnabled();
-  const signupLabel = trialEnabled ? "Free Trial" : "Become a Member";
-  const signupLabelMobile = trialEnabled
-    ? "Start Free Trial"
-    : "Become a Member";
+  const signupLabel = "Free Trial";
+  const signupLabelMobile = "Start Free Trial";
 
   useEffect(() => {
     setOpen(false);
@@ -71,9 +67,7 @@ export function SiteHeader() {
 
   function openSignup() {
     setOpen(false);
-    openAuth("signup", {
-      intent: trialEnabled ? "trial" : "membership",
-    });
+    openAuth("signup", { intent: "trial" });
   }
 
   return (

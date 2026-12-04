@@ -40,7 +40,6 @@ import {
   daypartYogaMessage,
   useMemberAccess,
 } from "@/lib/member-access";
-import { useTrialEnabled } from "@/lib/trial-enabled-store";
 import { useVideoDurationLabel } from "@/lib/use-video-duration";
 import {
   displaySlotLabel,
@@ -296,9 +295,7 @@ export function MemberDashboard({ user }: MemberDashboardProps) {
   const { cards: startHereVideos } = useOrientationVideoCards(isActiveMember);
   const { cards: sampleSessions } = useSampleSessionCards(isScheduledTrial);
   const { successfulCount: successfulReferrals } = useMyReferrals();
-  const trialEnabled = useTrialEnabled();
-  const canStartFreeTrial =
-    trialEnabled && isUnaffiliated && !user.hasUsedFreeTrial;
+  const canStartFreeTrial = isUnaffiliated && !user.hasUsedFreeTrial;
   const membershipDaysLeft = daysRemaining(access.validUntilIso);
 
   const nextMilestone = nextReferralMilestone(successfulReferrals);

@@ -14,7 +14,6 @@ import { AuthLoginModal } from "@/components/auth-login-modal";
 import { CheckoutModalHost } from "@/components/checkout-modal-provider";
 import { SiteToast } from "@/components/site-toast";
 import { getStoredToken } from "@/lib/auth-storage";
-import { useTrialEnabled } from "@/lib/trial-enabled-store";
 
 type AuthMode = "login" | "signup" | "forgot";
 /** Same signup flow; only popup copy changes. */
@@ -64,7 +63,6 @@ const AuthModalContext = createContext<AuthModalContextValue | null>(null);
 export function AuthModalProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const trialEnabled = useTrialEnabled();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<AuthMode>("login");
   const [signupIntent, setSignupIntent] =
@@ -94,16 +92,11 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
       }
       setMode(nextMode);
       if (nextMode === "signup") {
-        const requested = options?.intent;
-        if (!trialEnabled) {
-          setSignupIntent("membership");
-        } else if (requested === "membership") {
-          setSignupIntent("membership");
-        } else {
-          setSignupIntent("trial");
-        }
+        setSignupIntent(
+          options?.intent === "membership" ? "membership" : "trial",
+        );
       } else {
-        setSignupIntent(trialEnabled ? "trial" : "membership");
+        setSignupIntent("trial");
       }
       setInitialReferralCode(
         nextMode === "signup" ? options?.referralCode?.trim() || "" : "",
@@ -111,7 +104,7 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
       setError(null);
       setOpen(true);
     },
-    [router, trialEnabled],
+    [router],
   );
 
   const closeAuth = useCallback(() => {

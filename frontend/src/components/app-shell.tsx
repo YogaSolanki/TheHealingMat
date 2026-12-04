@@ -78,7 +78,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {authChecked && !signedIn && !isAuthCallback && trialEnabled ? (
         <FreeTrialPromoPopup />
       ) : null}
-      {authChecked && !signedIn && !isAuthCallback && trialEnabled ? (
+      {authChecked && !signedIn && !isAuthCallback ? (
         <StickyFreeTrialCta />
       ) : null}
     </ReferEarnPopupProvider>

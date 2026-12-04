@@ -1500,7 +1500,7 @@ export function UsersPanel() {
                   <span>
                     Start free trial (like website trial signup)
                     <span className="mt-0.5 block text-[12px] font-medium text-[#6b7c6e]">
-                      Requires Free trial enabled in Settings.
+                      Starts the same 14-day free trial as website signup.
                     </span>
                   </span>
                 </label>

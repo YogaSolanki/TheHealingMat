@@ -225,7 +225,7 @@ export async function getHealth(): Promise<HealthResponse> {
 }
 
 export type PublicSiteSettings = {
-  /** When false, free trial CTAs/signup are off (membership only). */
+  /** When false, only the public free-trial promo popup is hidden. */
   trialEnabled: boolean;
 };
 
