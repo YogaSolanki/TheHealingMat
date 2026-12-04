@@ -21,6 +21,7 @@ import {
 
 export type CouponLifecycleStatus =
   | 'active'
+  | 'scheduled'
   | 'exhausted'
   | 'expired'
   | 'inactive'
@@ -58,6 +59,14 @@ export class CouponsService implements OnModuleInit {
     } catch {
       // Production DBs may lack DDL rights; synchronize / migration covers this.
     }
+    try {
+      await this.dataSource.query(`
+        ALTER TABLE "coupons"
+        ADD COLUMN IF NOT EXISTS "startsAt" TIMESTAMPTZ
+      `);
+    } catch {
+      // Production DBs may lack DDL rights; synchronize / migration covers this.
+    }
   }
 
   async list() {
@@ -90,6 +99,9 @@ export class CouponsService implements OnModuleInit {
     }
 
     const planMonths = this.assertPlanMonths(dto.planMonths);
+    const startsAt = this.parseOptionalDate(dto.startsAt, 'startsAt');
+    const expiresAt = this.parseOptionalDate(dto.expiresAt, 'expiresAt');
+    this.assertValidityWindow(startsAt, expiresAt);
 
     return {
       code,
@@ -99,7 +111,8 @@ export class CouponsService implements OnModuleInit {
       discountLabel,
       planMonths,
       maxUses,
-      expiresAt: dto.expiresAt ?? null,
+      startsAt: startsAt?.toISOString() ?? null,
+      expiresAt: expiresAt?.toISOString() ?? null,
     };
   }
 
@@ -112,6 +125,9 @@ export class CouponsService implements OnModuleInit {
     const planMonths = this.assertPlanMonths(dto.planMonths);
     const maxUses = dto.maxUses ?? 1;
     this.assertMaxUses(maxUses);
+    const startsAt = this.parseOptionalDate(dto.startsAt, 'startsAt');
+    const expiresAt = this.parseOptionalDate(dto.expiresAt, 'expiresAt');
+    this.assertValidityWindow(startsAt, expiresAt);
 
     const alreadyExists = await this.coupons.exists({ where: { code } });
     if (alreadyExists) {
@@ -132,7 +148,8 @@ export class CouponsService implements OnModuleInit {
       maxUses,
       usageCount: 0,
       active: true,
-      expiresAt: this.parseExpiresAt(dto.expiresAt),
+      startsAt,
+      expiresAt,
       assignedUserId: null,
       assignedReferralCode: null,
       allowedDomains: null,
@@ -201,6 +218,7 @@ export class CouponsService implements OnModuleInit {
       .filter((row) => {
         if (!row.active) return false;
         if (row.usageCount >= row.maxUses) return false;
+        if (row.startsAt && row.startsAt.getTime() > now) return false;
         if (row.expiresAt && row.expiresAt.getTime() <= now) return false;
         return true;
       })
@@ -252,9 +270,13 @@ export class CouponsService implements OnModuleInit {
       }
       coupon.maxUses = dto.maxUses;
     }
-    if (dto.expiresAt !== undefined) {
-      coupon.expiresAt = this.parseExpiresAt(dto.expiresAt);
+    if (dto.startsAt !== undefined) {
+      coupon.startsAt = this.parseOptionalDate(dto.startsAt, 'startsAt');
     }
+    if (dto.expiresAt !== undefined) {
+      coupon.expiresAt = this.parseOptionalDate(dto.expiresAt, 'expiresAt');
+    }
+    this.assertValidityWindow(coupon.startsAt, coupon.expiresAt);
     return this.toAdminCoupon(await this.coupons.save(coupon));
   }
 
@@ -278,7 +300,9 @@ export class CouponsService implements OnModuleInit {
     };
 
     if (!coupon.active) invalid();
-    if (coupon.expiresAt && coupon.expiresAt.getTime() <= Date.now()) invalid();
+    const now = Date.now();
+    if (coupon.startsAt && coupon.startsAt.getTime() > now) invalid();
+    if (coupon.expiresAt && coupon.expiresAt.getTime() <= now) invalid();
     if (coupon.usageCount >= coupon.maxUses) invalid();
 
     const domains = (coupon.allowedDomains ?? [])
@@ -357,6 +381,7 @@ export class CouponsService implements OnModuleInit {
       maxUses: input.maxUses,
       usageCount: 0,
       active: true,
+      startsAt: null,
       expiresAt: null,
       assignedUserId: null,
       assignedReferralCode: null,
@@ -482,14 +507,18 @@ export class CouponsService implements OnModuleInit {
   }
 
   private lifecycleStatus(coupon: Coupon): CouponLifecycleStatus {
+    const now = Date.now();
     if (!coupon.active && coupon.usageCount >= coupon.maxUses) {
       return 'exhausted';
     }
     if (!coupon.active) return 'inactive';
-    if (coupon.expiresAt && coupon.expiresAt.getTime() <= Date.now()) {
+    if (coupon.expiresAt && coupon.expiresAt.getTime() <= now) {
       return 'expired';
     }
     if (coupon.usageCount >= coupon.maxUses) return 'exhausted';
+    if (coupon.startsAt && coupon.startsAt.getTime() > now) {
+      return 'scheduled';
+    }
     if (coupon.assignedUserId) return 'assigned';
     return 'active';
   }
@@ -509,6 +538,7 @@ export class CouponsService implements OnModuleInit {
       usageCount: coupon.usageCount,
       remainingUses: Math.max(0, coupon.maxUses - coupon.usageCount),
       active: coupon.active,
+      startsAt: coupon.startsAt?.toISOString() ?? null,
       expiresAt: coupon.expiresAt?.toISOString() ?? null,
       status: this.lifecycleStatus(coupon),
       allowedDomains: coupon.allowedDomains ?? [],
@@ -528,6 +558,7 @@ export class CouponsService implements OnModuleInit {
       planMonths: coupon.planMonths,
       maxUses: coupon.maxUses,
       usageCount: coupon.usageCount,
+      startsAt: coupon.startsAt?.toISOString() ?? null,
       expiresAt: coupon.expiresAt?.toISOString() ?? null,
       requiresDomainVerification: this.isCorporateCoupon(coupon),
       allowedDomains: coupon.allowedDomains ?? [],
@@ -543,13 +574,27 @@ export class CouponsService implements OnModuleInit {
     return planMonths;
   }
 
-  private parseExpiresAt(value?: string | null) {
+  private parseOptionalDate(
+    value: string | null | undefined,
+    field: 'startsAt' | 'expiresAt',
+  ) {
     if (value == null || value === '') return null;
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) {
-      throw new BadRequestException('Invalid expiresAt date.');
+      throw new BadRequestException(`Invalid ${field} date.`);
     }
     return date;
+  }
+
+  private assertValidityWindow(
+    startsAt: Date | null,
+    expiresAt: Date | null,
+  ) {
+    if (startsAt && expiresAt && startsAt.getTime() >= expiresAt.getTime()) {
+      throw new BadRequestException(
+        'Expiry date must be after the start date.',
+      );
+    }
   }
 
   private assertMaxUses(maxUses: number) {

@@ -58,7 +58,17 @@ export class Coupon {
   @Column({ default: true })
   active: boolean;
 
-  /** Optional time expiry (UTC). */
+  /**
+   * Optional validity window start (UTC).
+   * null = valid immediately (no start restriction).
+   */
+  @Column({ type: 'timestamptz', nullable: true })
+  startsAt: Date | null;
+
+  /**
+   * Optional validity window end (UTC).
+   * null = never expires.
+   */
   @Column({ type: 'timestamptz', nullable: true })
   expiresAt: Date | null;
 

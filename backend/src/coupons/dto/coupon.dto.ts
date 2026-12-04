@@ -42,6 +42,12 @@ export class GenerateCouponDto {
   @Max(100000)
   maxUses?: number;
 
+  /** Validity window start. null/omit = valid immediately. */
+  @IsOptional()
+  @IsDateString()
+  startsAt?: string | null;
+
+  /** Validity window end. null/omit = never expires. */
   @IsOptional()
   @IsDateString()
   expiresAt?: string | null;
@@ -88,6 +94,12 @@ export class CreateCouponDto {
   @Max(100000)
   maxUses?: number;
 
+  /** Validity window start. null/omit = valid immediately. */
+  @IsOptional()
+  @IsDateString()
+  startsAt?: string | null;
+
+  /** Validity window end. null/omit = never expires. */
   @IsOptional()
   @IsDateString()
   expiresAt?: string | null;
@@ -112,6 +124,10 @@ export class UpdateCouponDto {
   @Min(1)
   @Max(100000)
   maxUses?: number;
+
+  @IsOptional()
+  @IsDateString()
+  startsAt?: string | null;
 
   @IsOptional()
   @IsDateString()

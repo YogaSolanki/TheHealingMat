@@ -41,6 +41,32 @@ function formatDate(value: string) {
   }).format(new Date(value));
 }
 
+/** Local calendar day → start-of-day ISO for API. */
+function dateInputToStartIso(dateOnly: string) {
+  const date = new Date(`${dateOnly}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toISOString();
+}
+
+/** Local calendar day → end-of-day ISO for API. */
+function dateInputToEndIso(dateOnly: string) {
+  const date = new Date(`${dateOnly}T23:59:59.999`);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toISOString();
+}
+
+function formatValidity(
+  startsAt: string | null | undefined,
+  expiresAt: string | null | undefined,
+) {
+  if (!startsAt && !expiresAt) return "Never expires";
+  if (startsAt && expiresAt) {
+    return `${formatDate(startsAt)} – ${formatDate(expiresAt)}`;
+  }
+  if (startsAt) return `From ${formatDate(startsAt)}`;
+  return `Until ${formatDate(expiresAt!)}`;
+}
+
 function isCorporateSeatCoupon(coupon: AdminCoupon) {
   return Boolean(coupon.corporatePlanId);
 }
@@ -57,6 +83,9 @@ export function CouponsPanel() {
   const [discountValue, setDiscountValue] = useState("");
   const [planMonths, setPlanMonths] = useState<3 | 6 | 12>(3);
   const [maxUses, setMaxUses] = useState("1");
+  const [expiryMode, setExpiryMode] = useState<"never" | "range">("never");
+  const [startsAtDate, setStartsAtDate] = useState("");
+  const [expiresAtDate, setExpiresAtDate] = useState("");
   const [draft, setDraft] = useState<GeneratedCoupon | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -92,7 +121,9 @@ export function CouponsPanel() {
     Number(discountValue) > 0 &&
     Number.isFinite(Number(discountValue)) &&
     Number(maxUses) >= 1 &&
-    Number.isInteger(Number(maxUses));
+    Number.isInteger(Number(maxUses)) &&
+    (expiryMode === "never" ||
+      (Boolean(startsAtDate) && Boolean(expiresAtDate)));
 
   const load = useCallback(
     async (options?: { force?: boolean }) => {
@@ -179,8 +210,35 @@ export function CouponsPanel() {
     setDiscountValue("");
     setPlanMonths(3);
     setMaxUses("1");
+    setExpiryMode("never");
+    setStartsAtDate("");
+    setExpiresAtDate("");
     setDraft(null);
     setFormError(null);
+  }
+
+  function resolveValidityWindow(): {
+    startsAt: string | null;
+    expiresAt: string | null;
+  } | null {
+    if (expiryMode === "never") {
+      return { startsAt: null, expiresAt: null };
+    }
+    if (!startsAtDate || !expiresAtDate) {
+      setFormError("Choose a start and end date for the coupon.");
+      return null;
+    }
+    const startsAt = dateInputToStartIso(startsAtDate);
+    const expiresAt = dateInputToEndIso(expiresAtDate);
+    if (!startsAt || !expiresAt) {
+      setFormError("Invalid expiry dates.");
+      return null;
+    }
+    if (new Date(startsAt).getTime() >= new Date(expiresAt).getTime()) {
+      setFormError("End date must be after the start date.");
+      return null;
+    }
+    return { startsAt, expiresAt };
   }
 
   function openCreate() {
@@ -210,6 +268,9 @@ export function CouponsPanel() {
       return;
     }
 
+    const validity = resolveValidityWindow();
+    if (!validity) return;
+
     const token = window.localStorage.getItem(ADMIN_TOKEN_KEY);
     if (!token) {
       setFormError("Please sign in again.");
@@ -225,6 +286,8 @@ export function CouponsPanel() {
         discountValue: value,
         planMonths,
         maxUses: uses,
+        startsAt: validity.startsAt,
+        expiresAt: validity.expiresAt,
       });
       setDraft(generated);
       setUserName(generated.userName);
@@ -243,6 +306,8 @@ export function CouponsPanel() {
 
   async function onSave() {
     if (!draft) return;
+    const validity = resolveValidityWindow();
+    if (!validity) return;
     const token = window.localStorage.getItem(ADMIN_TOKEN_KEY);
     if (!token) {
       setFormError("Please sign in again.");
@@ -261,7 +326,8 @@ export function CouponsPanel() {
         discountLabel: draft.discountLabel,
         planMonths: draft.planMonths,
         maxUses: draft.maxUses,
-        expiresAt: draft.expiresAt,
+        startsAt: validity.startsAt,
+        expiresAt: validity.expiresAt,
       });
       setNotice(
         `Saved ${draft.code} · ${draft.planMonths}-month plan · ${draft.maxUses} use limit`,
@@ -539,8 +605,8 @@ export function CouponsPanel() {
                 <th className="w-[12%] px-5 py-3 font-medium">Offer</th>
                 <th className="w-[10%] px-5 py-3 font-medium">Uses</th>
                 <th className="w-[12%] px-5 py-3 font-medium">Status</th>
-                <th className="w-[12%] px-5 py-3 font-medium">Created</th>
-                <th className="w-[12%] px-5 py-3 font-medium">Actions</th>
+                <th className="w-[14%] px-5 py-3 font-medium">Validity</th>
+                <th className="w-[10%] px-5 py-3 font-medium">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -618,8 +684,8 @@ export function CouponsPanel() {
                     <td className="px-5 py-3">
                       <CouponStatusPill status={coupon.status ?? "active"} />
                     </td>
-                    <td className="px-5 py-3 whitespace-nowrap text-[#5f6f64]">
-                      {formatDate(coupon.createdAt)}
+                    <td className="px-5 py-3 text-[12px] leading-snug text-[#5f6f64]">
+                      {formatValidity(coupon.startsAt, coupon.expiresAt)}
                     </td>
                     <td className="px-5 py-3">
                       <div
@@ -822,6 +888,73 @@ export function CouponsPanel() {
                 </label>
               </div>
 
+              <div className="space-y-1.5">
+                <p className="text-sm text-[#5f6f64]">Expiry</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      { value: "never", label: "Never" },
+                      { value: "range", label: "Date range" },
+                    ] as const
+                  ).map((option) => {
+                    const active = expiryMode === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        disabled={generating || saving}
+                        onClick={() => {
+                          setExpiryMode(option.value);
+                          setDraft(null);
+                          if (option.value === "never") {
+                            setStartsAtDate("");
+                            setExpiresAtDate("");
+                          }
+                        }}
+                        className={`h-11 rounded-xl border text-sm font-semibold transition disabled:opacity-60 ${
+                          active
+                            ? "border-[#1f6b3a] bg-[#e8f2ea] text-[#1f6b3a]"
+                            : "border-[#e2e8df] bg-white text-[#243028] hover:border-[#c9d4c6]"
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {expiryMode === "range" ? (
+                <div className="grid gap-3.5 sm:grid-cols-2">
+                  <label className="block text-sm text-[#5f6f64]">
+                    Starts
+                    <input
+                      type="date"
+                      value={startsAtDate}
+                      onChange={(e) => {
+                        setStartsAtDate(e.target.value);
+                        setDraft(null);
+                      }}
+                      disabled={generating || saving}
+                      className="mt-1.5 h-11 w-full rounded-xl border border-[#e2e8df] bg-white px-3.5 text-sm text-[#243028] outline-none focus:border-[#1f6b3a] focus:ring-2 focus:ring-[#1f6b3a]/15 disabled:opacity-60"
+                    />
+                  </label>
+                  <label className="block text-sm text-[#5f6f64]">
+                    Ends
+                    <input
+                      type="date"
+                      value={expiresAtDate}
+                      onChange={(e) => {
+                        setExpiresAtDate(e.target.value);
+                        setDraft(null);
+                      }}
+                      disabled={generating || saving}
+                      className="mt-1.5 h-11 w-full rounded-xl border border-[#e2e8df] bg-white px-3.5 text-sm text-[#243028] outline-none focus:border-[#1f6b3a] focus:ring-2 focus:ring-[#1f6b3a]/15 disabled:opacity-60"
+                    />
+                  </label>
+                </div>
+              ) : null}
+
               <button
                 type="submit"
                 disabled={!canGenerate || generating || saving}
@@ -840,7 +973,8 @@ export function CouponsPanel() {
                 <p className="text-xs font-medium uppercase tracking-wide text-[#5f6f64]">
                   {draft.userName} · {draft.planMonths}-month plan ·{" "}
                   {draft.discountLabel} · {draft.maxUses} use
-                  {draft.maxUses === 1 ? "" : "s"}
+                  {draft.maxUses === 1 ? "" : "s"} ·{" "}
+                  {formatValidity(draft.startsAt, draft.expiresAt)}
                 </p>
                 <p className="mt-2 break-all font-mono text-xl font-semibold tracking-wide text-[#1f6b3a]">
                   {draft.code}
@@ -942,6 +1076,18 @@ export function CouponsPanel() {
                         {details.uniqueUserCount}
                       </p>
                     </div>
+                  </div>
+
+                  <div className="rounded-xl border border-[#e6ebe3] px-3.5 py-3 text-sm">
+                    <p className="text-[11px] font-medium uppercase tracking-wide text-[#5f6f64]">
+                      Validity
+                    </p>
+                    <p className="mt-1 font-medium text-[#243028]">
+                      {formatValidity(details.startsAt, details.expiresAt)}
+                    </p>
+                    <p className="mt-1 text-xs text-[#8a978c]">
+                      Created {formatDate(details.createdAt)}
+                    </p>
                   </div>
 
                   {isCorporateSeatCoupon(details) ? (
@@ -1185,6 +1331,7 @@ function CouponStatusPill({
 }) {
   const styles: Record<string, string> = {
     active: "bg-[#eef6f0] text-[#1f6b3a]",
+    scheduled: "bg-[#fff8e8] text-[#9a6b12]",
     assigned: "bg-[#EAF2F8] text-[#4A6B8A]",
     exhausted: "bg-[#f0f0f0] text-[#6b7c6e]",
     expired: "bg-[#fff5f3] text-[#9b3b32]",

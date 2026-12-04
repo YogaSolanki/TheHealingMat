@@ -979,6 +979,7 @@ export type CouponDiscountType = "percent" | "fixed";
 
 export type CouponLifecycleStatus =
   | "active"
+  | "scheduled"
   | "exhausted"
   | "expired"
   | "inactive"
@@ -999,6 +1000,9 @@ export type AdminCoupon = {
   usageCount: number;
   remainingUses: number;
   active: boolean;
+  /** Validity window start; null = valid immediately. */
+  startsAt: string | null;
+  /** Validity window end; null = never expires. */
   expiresAt: string | null;
   status: CouponLifecycleStatus;
   /** Set for corporate seat coupons. */
@@ -1031,6 +1035,7 @@ export type GeneratedCoupon = {
   discountLabel: string;
   planMonths: number;
   maxUses: number;
+  startsAt: string | null;
   expiresAt: string | null;
 };
 
@@ -1050,6 +1055,7 @@ export function generateAdminCoupon(
     discountValue: number;
     planMonths: number;
     maxUses?: number;
+    startsAt?: string | null;
     expiresAt?: string | null;
   },
 ) {
@@ -1066,6 +1072,7 @@ export function createAdminCoupon(
     discountLabel: string;
     planMonths: number;
     maxUses?: number;
+    startsAt?: string | null;
     expiresAt?: string | null;
   },
 ) {
@@ -1091,6 +1098,7 @@ export function updateAdminCoupon(
   body: {
     active?: boolean;
     maxUses?: number;
+    startsAt?: string | null;
     expiresAt?: string | null;
   },
 ) {

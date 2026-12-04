@@ -1026,6 +1026,8 @@ export type MemberCoupon = {
   planMonths?: number | null;
   maxUses?: number;
   usageCount?: number;
+  startsAt?: string | null;
+  /** null = never expires. */
   expiresAt?: string | null;
 };
 
