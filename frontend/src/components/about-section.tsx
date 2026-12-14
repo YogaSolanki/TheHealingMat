@@ -755,38 +755,83 @@ function RashmiCard() {
     <FounderShell
       id="rashmi"
       photoLarge
-      short
+      compact
       photo={
         <FounderPhoto
           alt="Rashmi Pokhriyal"
           src={rashmiPhoto}
           objectPosition="50% 100%"
           large
-          short
           fit="contain"
           frameBg="transparent"
         />
       }
     >
-      <div className="flex min-h-0 flex-1 flex-col justify-center">
-      <h3 className="font-serif text-[1.35rem] font-bold text-black sm:text-[1.55rem] lg:text-[1.75rem]">
+      <h3 className="mt-1.5 font-serif text-[1.35rem] font-bold text-black sm:mt-2 sm:text-[1.55rem] lg:text-[1.75rem]">
         Rashmi Pokhriyal
       </h3>
 
-      <div className="mt-0.5">
-        <p className="text-[12px] font-semibold text-[#1f6b3a] sm:text-[13px]">
-          Senior Yoga Trainer &amp; Therapist
-        </p>
-        <p className="mt-2 text-[12px] font-bold text-[#1f6b3a]">
-          From a Passion for Yoga to Guiding Others
-        </p>
-        <p className="mt-1 max-w-[640px] text-[13px] leading-snug text-[#5f6f64]">
-          Rashmi Pokhriyal has dedicated over 14 years to the practice and
-          teaching of yoga. With a deep interest in understanding the body and
-          its movements, she brings experience in yoga teaching, therapeutic
-          practices and wellness programmes.
-        </p>
-      </div>
+      <div className="mt-0.5 grid min-h-0 flex-1 gap-3 md:grid-cols-[1.2fr_0.9fr] md:grid-rows-[minmax(0,1fr)_auto] md:items-stretch md:gap-x-4">
+        <div className="order-1 flex min-w-0 flex-col justify-center md:row-start-1">
+          <p className="text-[12px] font-semibold text-[#1f6b3a] sm:text-[13px]">
+            Senior Yoga Trainer &amp; Therapist
+          </p>
+          <p className="mt-2 text-[12px] font-bold text-[#1f6b3a]">
+            From a Passion for Yoga to Guiding Others
+          </p>
+          <p className="mt-1 text-[13px] leading-snug text-[#5f6f64]">
+            Rashmi Pokhriyal has dedicated over 14 years to the practice and
+            teaching of yoga. With a deep interest in understanding the body and
+            its movements, she brings experience in yoga teaching, therapeutic
+            practices and wellness programmes.
+          </p>
+          <p className="mt-1.5 text-[13px] leading-snug text-[#5f6f64]">
+            She has worked with leading hospitals and educational institutions
+            and conducted numerous corporate yoga sessions and wellness
+            workshops. She also conducts Train-the-Trainer programmes in
+            advanced asanas, Power Yoga and Sukshma Vyayama. As a PhD scholar,
+            she continues to deepen her understanding of yoga and its
+            applications.
+          </p>
+          <p className="mt-1.5 text-[13px] leading-snug text-[#5f6f64]">
+            Her areas of expertise include Dynamic Asanas, Sukshma Vyayama,
+            Chair Yoga, Desktop Yoga, Computer Ergonomics, meditation and
+            therapeutic yoga.
+          </p>
+        </div>
+
+        <div className="order-2 flex min-w-0 flex-col max-md:border-t max-md:border-[#d9e5d8] max-md:pt-3 md:row-span-2 md:border-l md:border-[#d9e5d8] md:pl-3.5 lg:pl-4">
+          <DetailPanel title="Education & Qualifications" plain>
+            <BulletList
+              items={[
+                "PhD Scholar",
+                "M.A. in Yoga & Alternative Therapy",
+                "PG Diploma in Yogic Science",
+                "YCB Level 3",
+                "M.A. in Hindi",
+                "B.A.",
+              ]}
+            />
+          </DetailPanel>
+          <DetailPanel title="A Little More About Rashmi" plain className="mt-3">
+            <BulletList
+              items={[
+                "Enjoys gardening and nurturing plants",
+                "Has a creative eye for design, photography and making personalised keepsakes and mementos",
+                "Passionate about practising and exploring challenging yoga asanas",
+                "Enjoys sharing her knowledge through teaching and training other yoga instructors",
+              ]}
+            />
+          </DetailPanel>
+        </div>
+
+        <div className="order-3 md:col-start-1 md:row-start-2">
+          <DriveFooter
+            inline
+            title="What Drives Her"
+            body="She believes in making yoga a lifelong journey of learning, practice and self-discovery."
+          />
+        </div>
       </div>
     </FounderShell>
   );
