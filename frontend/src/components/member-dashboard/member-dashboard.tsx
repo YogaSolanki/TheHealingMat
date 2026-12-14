@@ -201,12 +201,13 @@ export function MemberDashboard({ user }: MemberDashboardProps) {
   // Cached Class Management labels only (IST) — never fetch for timezone mapping.
   const cachedIstSlotLabels = useMemo(() => {
     if (isTrial || isScheduledTrial) return trialDisplayLabels;
-    if (sunday) return sundayDisplaySlots;
+    if (isActiveMember && sunday) return sundayDisplaySlots;
     return memberDisplayLabels;
   }, [
     isTrial,
     isScheduledTrial,
     trialDisplayLabels,
+    isActiveMember,
     sunday,
     sundayDisplaySlots,
     memberDisplayLabels,
@@ -934,7 +935,7 @@ export function MemberDashboard({ user }: MemberDashboardProps) {
                 );
               })()}
             </div>
-          ) : sunday ? (
+          ) : isActiveMember && sunday ? (
             <div className="grid gap-0 lg:grid-cols-[1.15fr_0.85fr]">
               <div className="border-[#eef2ee] px-4 py-4 sm:px-6 sm:py-5 lg:border-r">
                 {(() => {

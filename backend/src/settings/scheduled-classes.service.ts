@@ -78,10 +78,9 @@ function timingMatchesAudience(
   // Missing timing relation — do not guess; never cross-leak trial/membership.
   if (!timing) return false;
   const isTrial = asBool(timing.isTrial);
-  const isSundayQa = asBool(timing.isSundayQa);
   if (audience === 'trial') {
-    // Trial users: trial class times (Mon–Sun), or shared Sunday Q&A.
-    return isTrial || isSundayQa;
+    // Trial users: trial class times only. Sunday Q&A is membership-only.
+    return isTrial;
   }
   // Membership users: regular + special + Sunday Q&A — never trial-only slots.
   return !isTrial;

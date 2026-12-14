@@ -12,7 +12,7 @@ import {
   splitSessionLabels,
 } from "@/lib/member-session-schedule";
 
-const STORAGE_KEY = "thm_today_sessions_v7";
+const STORAGE_KEY = "thm_today_sessions_v8";
 const SESSION_TIMEZONE = "Asia/Kolkata";
 
 export type TodaySessionsSnapshot = {
@@ -113,7 +113,7 @@ function filterSessionsForAudience(
   return sessions.filter((row) => {
     const isTrial = Boolean(row.isTrial);
     const isSundayQa = Boolean(row.isSundayQa);
-    if (audience === "trial") return isTrial || isSundayQa;
+    if (audience === "trial") return isTrial && !isSundayQa;
     return !isTrial;
   });
 }
