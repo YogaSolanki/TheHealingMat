@@ -294,8 +294,20 @@ export function MemberDashboard({ user }: MemberDashboardProps) {
   const [sessionLinkOpen, setSessionLinkOpen] = useState(false);
   const [downloadingEbook, setDownloadingEbook] = useState(false);
   const [ebookError, setEbookError] = useState<string | null>(null);
-  const { cards: startHereVideos } = useOrientationVideoCards(isActiveMember);
-  const { cards: sampleSessions } = useSampleSessionCards(isScheduledTrial);
+  const membershipPurchased = isActiveMember || access.hasScheduledMembership;
+  const trialEndedWithoutMembership =
+    membershipKnown &&
+    !membershipPurchased &&
+    user.hasUsedFreeTrial &&
+    !isTrial &&
+    !isScheduledTrial &&
+    !isExpired;
+  const showSampleSessions =
+    membershipKnown &&
+    !membershipPurchased &&
+    (isScheduledTrial || isTrial || trialEndedWithoutMembership);
+  const { cards: startHereVideos } = useOrientationVideoCards(membershipPurchased);
+  const { cards: sampleSessions } = useSampleSessionCards(showSampleSessions);
   const { successfulCount: successfulReferrals } = useMyReferrals();
   const canStartFreeTrial = isUnaffiliated && !user.hasUsedFreeTrial;
   const membershipDaysLeft = daysRemaining(access.validUntilIso);
@@ -670,61 +682,6 @@ export function MemberDashboard({ user }: MemberDashboardProps) {
               <p className="mt-2 text-[14px] leading-relaxed text-[#3d4a3c] sm:text-[15px]">
                 Your session link will become active when your trial starts.
               </p>
-
-              {sampleSessions.length > 0 ? (
-                <div className="mt-5 rounded-[16px] border border-[#d9e8dc] bg-[#f4f8f2] px-3.5 py-4 sm:px-4 sm:py-5">
-                  <h3 className="text-[15px] font-bold text-[#1f6b3a] sm:text-[16px]">
-                    While You Wait for Your Trial to Begin…
-                  </h3>
-                  <p className="mt-1 max-w-[640px] text-[13px] leading-relaxed text-[#5f6f64] sm:text-[14px]">
-                    Get a glimpse of The Healing Mat&apos;s daily yoga classes.
-                    Watch recordings of our regular sessions and experience how
-                    we make everyday health simple.
-                  </p>
-                  <div className="mt-3.5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3 sm:gap-3.5">
-                    {sampleSessions.slice(0, 3).map((video) => (
-                      <article
-                        key={video.slug || video.id}
-                        className="flex min-h-[112px] overflow-hidden rounded-[16px] border border-[#e6ebe3] bg-white"
-                      >
-                        <div className="relative w-[88px] shrink-0 self-stretch bg-[#eef6f0] sm:w-[108px]">
-                          {video.coverUrl ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={video.coverUrl}
-                              alt=""
-                              className="absolute inset-0 h-full w-full object-cover"
-                            />
-                          ) : null}
-                        </div>
-                        <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 px-2.5 py-2.5 sm:px-3.5 sm:py-3">
-                          <div className="min-w-0">
-                            <h4 className="line-clamp-2 text-[13px] font-bold leading-snug text-[#243028] sm:text-[14px]">
-                              {video.title}
-                            </h4>
-                            <p className="mt-1 line-clamp-2 text-[12px] font-semibold leading-snug text-[#1f6b3a]">
-                              {video.subtitle}
-                            </p>
-                          </div>
-                          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
-                            <SessionVideoDuration
-                              videoUrl={video.videoUrl}
-                              fallback={video.duration}
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setActiveSampleSession(video)}
-                              className={`${memberOutlineBtnSmClass} shrink-0 whitespace-nowrap px-2.5 py-1.5 text-[11px] sm:px-3 sm:text-[12px]`}
-                            >
-                              Watch Video
-                            </button>
-                          </div>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
 
               <div className="mt-5">
                 {(() => {
@@ -1373,6 +1330,65 @@ export function MemberDashboard({ user }: MemberDashboardProps) {
           )}
         </section>
 
+        {showSampleSessions && sampleSessions.length > 0 ? (
+          <section className="mb-6 sm:mb-8">
+            <div className="rounded-[20px] border border-[#e6ebe3] bg-white p-4 shadow-[0_6px_18px_rgba(31,107,58,0.04)] sm:p-5">
+              <h2 className="font-serif text-[1.35rem] font-bold text-[#1f6b3a] sm:text-[1.55rem]">
+                {isScheduledTrial
+                  ? "While You Wait for Your Trial to Begin…"
+                  : "Sample Sessions"}
+              </h2>
+              <p className="mt-1 max-w-[640px] text-[13px] leading-relaxed text-[#5f6f64] sm:text-[14px]">
+                Get a glimpse of The Healing Mat&apos;s daily yoga classes.
+                Watch recordings of our regular sessions and experience how
+                we make everyday health simple.
+              </p>
+              <div className="mt-3.5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3 sm:gap-3.5">
+                {sampleSessions.slice(0, 3).map((video) => (
+                  <article
+                    key={video.slug || video.id}
+                    className="flex min-h-[112px] overflow-hidden rounded-[16px] border border-[#e6ebe3] bg-[#FBF9F5]"
+                  >
+                    <div className="relative w-[88px] shrink-0 self-stretch bg-[#eef6f0] sm:w-[108px]">
+                      {video.coverUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={video.coverUrl}
+                          alt=""
+                          className="absolute inset-0 h-full w-full object-cover"
+                        />
+                      ) : null}
+                    </div>
+                    <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 px-2.5 py-2.5 sm:px-3.5 sm:py-3">
+                      <div className="min-w-0">
+                        <h4 className="line-clamp-2 text-[13px] font-bold leading-snug text-[#243028] sm:text-[14px]">
+                          {video.title}
+                        </h4>
+                        <p className="mt-1 line-clamp-2 text-[12px] font-semibold leading-snug text-[#1f6b3a]">
+                          {video.subtitle}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+                        <SessionVideoDuration
+                          videoUrl={video.videoUrl}
+                          fallback={video.duration}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setActiveSampleSession(video)}
+                          className={`${memberOutlineBtnSmClass} shrink-0 whitespace-nowrap px-2.5 py-1.5 text-[11px] sm:px-3 sm:text-[12px]`}
+                        >
+                          Watch Video
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : null}
+
         {isActiveMember ? <PracticeChoiceSection /> : null}
 
         {((isTrial || isScheduledTrial) && !access.hasScheduledMembership) ? (
@@ -1405,7 +1421,7 @@ export function MemberDashboard({ user }: MemberDashboardProps) {
           </section>
         ) : null}
 
-        {isActiveMember && startHereVideos.length > 0 ? (
+        {membershipPurchased && startHereVideos.length > 0 ? (
           <section className="mb-6 sm:mb-8">
             <div className="rounded-[20px] border border-[#e6ebe3] bg-white p-4 shadow-[0_6px_18px_rgba(31,107,58,0.04)] sm:p-5">
               <div className="mb-3.5 sm:mb-4">
