@@ -13,8 +13,10 @@ export type SessionAccessKind = "trial" | "member";
 
 /** How long a regular / trial class stays joinable after its start time. */
 const SESSION_DURATION_MINUTES = 50;
-/** Mid-morning special block + Sunday Q&A. */
+/** Mid-morning special block. */
 const SPECIAL_SESSION_DURATION_MINUTES = 30;
+/** Sunday Q&A stays joinable for one hour after it starts (8:00 AM → 9:00 AM). */
+const SUNDAY_QA_DURATION_MINUTES = 60;
 /**
  * Members may enter 5 minutes early (waiting room) and stay joinable
  * for the full class window — including mid-session.
@@ -88,21 +90,27 @@ export function splitSessionLabels(
 function toSlots(
   labels: readonly string[],
   specialLabels?: ReadonlySet<string>,
+  date = new Date(),
 ): SessionSlot[] {
+  const sundayQaDay = isSunday(date);
   return labels
     .map((label) => {
       const minutes = parseSlotLabel(label);
       if (minutes == null) return null;
       // specialLabels covers Mon–Sat Special Session and Sunday Q&A flags.
-      const isSpecialOrQa =
-        specialLabels?.has(label.trim().toLowerCase()) === true ||
-        isSpecialMinutes(minutes);
+      const markedSpecial =
+        specialLabels?.has(label.trim().toLowerCase()) === true;
+      const isSundayQa = sundayQaDay && markedSpecial;
+      const isSpecialOrQa = markedSpecial || isSpecialMinutes(minutes);
+      const durationMinutes = isSundayQa
+        ? SUNDAY_QA_DURATION_MINUTES
+        : isSpecialOrQa
+          ? SPECIAL_SESSION_DURATION_MINUTES
+          : SESSION_DURATION_MINUTES;
       return {
         label,
         minutes,
-        durationMinutes: isSpecialOrQa
-          ? SPECIAL_SESSION_DURATION_MINUTES
-          : SESSION_DURATION_MINUTES,
+        durationMinutes,
       };
     })
     .filter((slot): slot is SessionSlot => slot != null)
@@ -125,10 +133,9 @@ function slotsForDate(
   specialLabels?: ReadonlySet<string>,
 ) {
   void kind;
-  void date;
   // Admin Session timings are the single source of truth for every joinable slot
   // (weekday, Sunday, and trial).
-  return toSlots(labels, specialLabels);
+  return toSlots(labels, specialLabels, date);
 }
 
 /** Minutes since midnight in Asia/Kolkata. */

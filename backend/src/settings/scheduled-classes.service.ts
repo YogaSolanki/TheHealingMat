@@ -98,8 +98,10 @@ function todayIsoDate(now = new Date()) {
 
 /** Regular + trial class length (join stays open this long after start). */
 const SESSION_DURATION_MINUTES = 50;
-/** Special session + Sunday Q&A length. */
+/** Weekday special session length. */
 const SPECIAL_SESSION_DURATION_MINUTES = 30;
+/** Sunday Q&A stays joinable for one hour after it starts (8:00 AM → 9:00 AM). */
+const SUNDAY_QA_DURATION_MINUTES = 60;
 /** Waiting-room window: Join Session + permanent session link open this early. */
 const JOIN_EARLY_MINUTES = 5;
 /** Ignore client clocks that are wildly wrong; fall back to server time. */
@@ -395,9 +397,11 @@ export class ScheduledClassesService implements OnModuleInit {
         return {
           label: row.sessionTimeLabel,
           minutes,
-          // Trial + regular membership: 50 min. Special + Sunday Q&A: 30 min.
-          durationMinutes:
-            isSpecial || isSundayQa
+          // Trial + regular membership: 50 min. Weekday special: 30 min.
+          // Sunday Q&A: 60 min, so an 8:00 AM session stays joinable until 9:00 AM.
+          durationMinutes: isSundayQa
+            ? SUNDAY_QA_DURATION_MINUTES
+            : isSpecial
               ? SPECIAL_SESSION_DURATION_MINUTES
               : SESSION_DURATION_MINUTES,
           meetingUrl: row.meetingUrl?.trim() || null,
