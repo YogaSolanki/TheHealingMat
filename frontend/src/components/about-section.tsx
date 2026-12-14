@@ -7,6 +7,7 @@ import dilIcon from "@/assets/dil.png";
 import founderPhoto from "@/assets/hero2.png";
 import groupPhoto from "@/assets/group.jpeg";
 import pokhriyalPhoto from "@/assets/Dr K P Pokhriyal.png";
+import rashmiPhoto from "@/assets/trainer5-cutout.png";
 import poornimaPhoto from "@/assets/poornima.png";
 import pradeepPhoto from "@/assets/pradeep.png";
 import savitaPhoto from "@/assets/Savita.png";
@@ -125,6 +126,7 @@ function FoundersBlock() {
         <SavitaCard />
         <PoornimaCard />
         <PokhriyalCard />
+        <RashmiCard />
       </div>
     </section>
   );
@@ -135,6 +137,7 @@ function FounderPhoto({
   src = founderPhoto,
   objectPosition = "50% 18%",
   large = false,
+  short = false,
   fit = "cover",
   frameBg,
   scale = 1,
@@ -143,6 +146,7 @@ function FounderPhoto({
   src?: StaticImageData;
   objectPosition?: string;
   large?: boolean;
+  short?: boolean;
   fit?: "cover" | "contain";
   frameBg?: string;
   scale?: number;
@@ -154,7 +158,9 @@ function FounderPhoto({
     <div
       className={`relative mx-auto w-full overflow-hidden ${
         large
-          ? "aspect-[4/5] max-w-none md:aspect-auto md:h-full md:min-h-full"
+          ? short
+            ? "h-[240px] max-w-none sm:h-[260px] md:h-full md:min-h-full"
+            : "aspect-[4/5] max-w-none md:aspect-auto md:h-full md:min-h-full"
           : "aspect-[4/5] max-w-[360px] rounded-[18px] shadow-[0_10px_24px_rgba(31,107,58,0.08)] md:mx-0 md:max-w-none"
       }`}
       style={{ backgroundColor: background }}
@@ -231,6 +237,7 @@ function FounderShell({
   photoLarge = false,
   photoWide = false,
   compact = false,
+  short = false,
   children,
   details,
 }: {
@@ -240,11 +247,14 @@ function FounderShell({
   photoLarge?: boolean;
   photoWide?: boolean;
   compact?: boolean;
+  short?: boolean;
   children: ReactNode;
   details?: ReactNode;
 }) {
   const isRight = photoSide === "right";
-  const minH = compact
+  const minH = short
+    ? "md:min-h-[248px] lg:min-h-[268px]"
+    : compact
     ? "md:min-h-[380px] lg:min-h-[400px]"
     : photoWide
       ? "md:min-h-[480px] lg:min-h-[520px]"
@@ -735,6 +745,48 @@ function PokhriyalCard() {
             body="Healing begins with understanding, not just treatment."
           />
         </div>
+      </div>
+    </FounderShell>
+  );
+}
+
+function RashmiCard() {
+  return (
+    <FounderShell
+      id="rashmi"
+      photoLarge
+      short
+      photo={
+        <FounderPhoto
+          alt="Rashmi Pokhriyal"
+          src={rashmiPhoto}
+          objectPosition="50% 100%"
+          large
+          short
+          fit="contain"
+          frameBg="transparent"
+        />
+      }
+    >
+      <div className="flex min-h-0 flex-1 flex-col justify-center">
+      <h3 className="font-serif text-[1.35rem] font-bold text-black sm:text-[1.55rem] lg:text-[1.75rem]">
+        Rashmi Pokhriyal
+      </h3>
+
+      <div className="mt-0.5">
+        <p className="text-[12px] font-semibold text-[#1f6b3a] sm:text-[13px]">
+          Senior Yoga Trainer &amp; Therapist
+        </p>
+        <p className="mt-2 text-[12px] font-bold text-[#1f6b3a]">
+          From a Passion for Yoga to Guiding Others
+        </p>
+        <p className="mt-1 max-w-[640px] text-[13px] leading-snug text-[#5f6f64]">
+          Rashmi Pokhriyal has dedicated over 14 years to the practice and
+          teaching of yoga. With a deep interest in understanding the body and
+          its movements, she brings experience in yoga teaching, therapeutic
+          practices and wellness programmes.
+        </p>
+      </div>
       </div>
     </FounderShell>
   );
