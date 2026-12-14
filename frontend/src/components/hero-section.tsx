@@ -331,6 +331,11 @@ export function HeroSection() {
                 </li>
               ))}
             </ul>
+
+            <hr className="mt-4 w-full border-0 border-t border-[#d9e0d6] sm:mt-5" />
+            <p className="mt-3 w-full text-center text-[13px] leading-snug font-bold text-[#1f6b3a] sm:mt-4 sm:text-[15px] lg:text-[14px] xl:text-[16px]">
+              One Session. Mat or Chair. Your Choice.
+            </p>
           </div>
         </div>
 
