@@ -305,6 +305,25 @@ export const FAQ_ITEMS: FaqItemData[] = [
       </>
     ),
   },
+  {
+    number: "13",
+    question: "What if I cannot sit on the floor or practise on a yoga mat?",
+    answer: (
+      <>
+        <p>No problem!</p>
+        <p>
+          Every live session at The Healing Mat is guided by two trainers
+          simultaneously. One demonstrates traditional mat-based yoga, while the
+          other demonstrates corresponding modified chair-based movements.
+        </p>
+        <p>
+          You can follow the version that feels more comfortable and suitable for
+          you.
+        </p>
+        <p>The same session. Two trainers. Your comfort comes first.</p>
+      </>
+    ),
+  },
 ];
 
 export const HOME_FAQ_ITEMS = FAQ_ITEMS.slice(0, 4);
