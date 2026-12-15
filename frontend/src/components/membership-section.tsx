@@ -20,6 +20,7 @@ import sunIcon from "@/assets/sun.png";
 import tagIcon from "@/assets/tag.png";
 import yogaIcon from "@/assets/yoga.png";
 import { ChoosePlanButton } from "@/components/choose-plan-button";
+import { PracticeChoiceSection } from "@/components/member-dashboard/practice-choice-section";
 import { StartTrialButton } from "@/components/start-trial-button";
 import { TrialTrustRow } from "@/components/trial-trust-row";
 import type { PublicMembershipPlan, Region } from "@/lib/api";
@@ -238,6 +239,9 @@ export function MembershipSection({
       {showMarketing ? (
         <>
           <WeekBlock />
+          <section className="mx-auto w-full max-w-[1440px] px-4 py-4 sm:px-6 sm:py-5 lg:px-6 xl:px-8">
+            <PracticeChoiceSection />
+          </section>
           <BenefitsBlock />
           <DailySessionsBlock />
           {variant === "public" ? <StillNotSureCta /> : null}

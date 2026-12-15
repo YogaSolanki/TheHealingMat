@@ -14,7 +14,6 @@ import { memberPrimaryBtnClass, memberPrimaryBtnSmClass, memberOutlineBtnClass, 
 import { TodayYogaSessionsSkeleton, MemberDashboardSkeleton } from "@/components/member-dashboard/member-dashboard-skeleton";
 import { OrientationVideoModal } from "@/components/member-dashboard/orientation-video-modal";
 import { PersonalSessionLinkPopup } from "@/components/member-dashboard/personal-session-link-popup";
-import { PracticeChoiceSection } from "@/components/member-dashboard/practice-choice-section";
 import { SampleSessionModal } from "@/components/member-dashboard/sample-session-modal";
 import { SessionNoticePopup } from "@/components/member-dashboard/session-notice-popup";
 import { TrialWelcomePopup } from "@/components/member-dashboard/trial-welcome-popup";
@@ -1388,8 +1387,6 @@ export function MemberDashboard({ user }: MemberDashboardProps) {
             </div>
           </section>
         ) : null}
-
-        {isActiveMember ? <PracticeChoiceSection /> : null}
 
         {((isTrial || isScheduledTrial) && !access.hasScheduledMembership) ? (
           <section className="relative mb-6 overflow-hidden rounded-[22px] border border-[#e6ebe3] bg-[#F7F3EA] px-4 py-5 shadow-[0_10px_32px_rgba(31,107,58,0.05)] sm:mb-8 sm:px-6 sm:py-6 lg:px-8">

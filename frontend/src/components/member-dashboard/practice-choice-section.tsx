@@ -3,7 +3,7 @@ import pradeepPhoto from "@/assets/hero-home.jpeg";
 
 export function PracticeChoiceSection() {
   return (
-    <section className="mb-6 overflow-hidden rounded-[22px] border border-[#e6ebe3] bg-[#F3F7F0] shadow-[0_10px_32px_rgba(31,107,58,0.06)] sm:mb-8 sm:rounded-[24px]">
+    <section className="overflow-hidden rounded-[22px] border border-[#e6ebe3] bg-[#F3F7F0] shadow-[0_10px_32px_rgba(31,107,58,0.06)] sm:rounded-[24px]">
       <div className="grid items-stretch lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
         <div className="flex flex-col justify-center px-5 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-9 xl:px-12 xl:py-10">
           <h2 className="font-serif text-[1.4rem] leading-[1.15] font-bold tracking-tight text-[#1f6b3a] sm:text-[1.7rem] lg:text-[1.7rem] xl:text-[1.85rem]">
