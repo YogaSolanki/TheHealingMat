@@ -2,6 +2,44 @@ import Link from "next/link";
 
 type ContentKind = "resources" | "articles" | "videos";
 
+function RefreshSoftIcon({ className = "h-7 w-7" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M20 12a8 8 0 1 1-2.2-5.5" />
+      <path d="M20 4v5h-5" />
+    </svg>
+  );
+}
+
+function ContentSoftIcon({ className = "h-7 w-7" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M7 3.75h7.5L19 8.25v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.75a1 1 0 0 1 1-1Z" />
+      <path d="M14.5 3.75V8.25H19" />
+      <path d="M9 12.5h6" />
+      <path d="M9 16h4.5" />
+    </svg>
+  );
+}
+
 const copy: Record<
   ContentKind,
   {
@@ -83,11 +121,15 @@ export function ContentEmptyState({
           style={{ backgroundColor: cfg.softBg, borderColor: cfg.border }}
         >
           <div
-            className="flex h-14 w-14 items-center justify-center rounded-full text-[22px]"
+            className="flex h-14 w-14 items-center justify-center rounded-full"
             style={{ backgroundColor: `${cfg.accent}18`, color: cfg.accent }}
             aria-hidden="true"
           >
-            ∅
+            {failed || variant === "detail" ? (
+              <RefreshSoftIcon className="h-7 w-7" />
+            ) : (
+              <ContentSoftIcon className="h-7 w-7" />
+            )}
           </div>
           <h1
             className="mt-5 font-serif text-[1.5rem] font-bold tracking-tight sm:text-[1.7rem]"
