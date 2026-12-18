@@ -1,5 +1,5 @@
 import Image from "next/image";
-import pradeepPhoto from "@/assets/hero-home.jpeg";
+import groupPhoto from "@/assets/group-2.webp";
 
 export function PracticeChoiceSection() {
   return (
@@ -24,8 +24,8 @@ export function PracticeChoiceSection() {
 
         <div className="relative min-h-[220px] bg-[#e7efe3] sm:min-h-[280px] lg:min-h-[340px]">
           <Image
-            src={pradeepPhoto}
-            alt="Pradeep Solanki practising yoga at The Healing Mat"
+            src={groupPhoto}
+            alt="Two trainers demonstrating chair yoga and mat yoga at The Healing Mat"
             fill
             sizes="(max-width: 1024px) 100vw, 54vw"
             className="object-cover object-center"
